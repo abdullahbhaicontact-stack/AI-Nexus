@@ -1,0 +1,663 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Search, Menu, X, Globe, User, LogOut, Mail, Lock, 
+  ChevronRight, Sparkles, Brain, Image as ImageIcon, 
+  Video, Code, Music, BookOpen, MessageSquare, Shield, 
+  FileText, HelpCircle, CheckCircle, Phone 
+} from 'lucide-react';
+
+// --- DATA: THE MASSIVE AI LIST ---
+const aiCategories = [
+  { id: 'all', label: 'All AIs', icon: Globe },
+  { id: 'chat', label: 'Chat & LLMs', icon: MessageSquare },
+  { id: 'image', label: 'Image Gen', icon: ImageIcon },
+  { id: 'video', label: 'Video & Animation', icon: Video },
+  { id: 'coding', label: 'Coding & Dev', icon: Code },
+  { id: 'audio', label: 'Audio & Music', icon: Music },
+  { id: 'research', label: 'Research & Productivity', icon: BookOpen },
+];
+
+const aiTools = [
+  // --- SPECIAL CUSTOM AI ---
+  { 
+    name: 'MASLAK E ALA HAZRAT', 
+    category: 'chat', 
+    desc: 'Specialized Islamic guidance AI based on Maslak-e-Ala Hazrat teachings.', 
+    url: 'https://gemini.google.com/gem/1TsDQrF3n2-lQzuWzDf4PwGapAj-iaT3g?usp=sharing', 
+    popular: true,
+    logo: 'https://cdn-icons-png.flaticon.com/512/3059/3059968.png' // Green Dome/Mosque Icon representation
+  },
+
+  // Chat & LLMs
+  { name: 'ChatGPT', category: 'chat', desc: 'OpenAI\'s leading conversational AI.', url: 'https://chat.openai.com', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg' },
+  { name: 'Gemini', category: 'chat', desc: 'Google\'s most capable AI model.', url: 'https://gemini.google.com', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg' },
+  { name: 'Claude 3', category: 'chat', desc: 'Anthropic\'s ethical and smart AI.', url: 'https://claude.ai', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Anthropic_logo.svg/1024px-Anthropic_logo.svg.png' },
+  { name: 'DeepSeek', category: 'chat', desc: 'Advanced open weights model.', url: 'https://chat.deepseek.com', popular: true, logo: 'https://avatars.githubusercontent.com/u/146773539?s=200&v=4' },
+  { name: 'Perplexity', category: 'chat', desc: 'Real-time search engine AI.', url: 'https://www.perplexity.ai', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/1/14/Perplexity_AI_logo.svg' },
+  { name: 'Grok', category: 'chat', desc: 'xAI\'s humorous & real-time assistant.', url: 'https://grok.x.ai', popular: false, logo: 'https://upload.wikimedia.org/wikipedia/commons/f/f6/Grok_logo.svg' },
+  { name: 'Copilot', category: 'chat', desc: 'Microsoft\'s AI powered by GPT-4.', url: 'https://copilot.microsoft.com', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Microsoft_365_Copilot_Icon.svg' },
+  { name: 'Pi', category: 'chat', desc: 'Your personal emotional support AI.', url: 'https://pi.ai', popular: false, logo: 'https://inflection.ai/images/pi-logo.png' },
+  { name: 'Poe', category: 'chat', desc: 'Quora\'s aggregator for multiple bots.', url: 'https://poe.com', popular: false, logo: 'https://img.utdstc.com/icon/900/409/409095d3261a86b3605658939c89423c91350a8c2f0f4a2115f5370d0a84620f:200' },
+  { name: 'HuggingChat', category: 'chat', desc: 'Open source chat models.', url: 'https://huggingface.co/chat', popular: false, logo: 'https://huggingface.co/front/assets/huggingface_logo-noborder.svg' },
+  { name: 'Mistral Le Chat', category: 'chat', desc: 'European open-weight champion.', url: 'https://chat.mistral.ai', popular: false, logo: 'https://upload.wikimedia.org/wikipedia/commons/3/3f/Mistral_AI_logo.svg' },
+  { name: 'Character.ai', category: 'chat', desc: 'Chat with fictional personas.', url: 'https://character.ai', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Character.ai_Logo.svg' },
+  { name: 'Jasper', category: 'chat', desc: 'AI for marketing content.', url: 'https://www.jasper.ai', popular: false, logo: 'https://assets-global.website-files.com/60e5f2de011b86acebc3087f/60e5f2de011b8636b8c3088d_Jasper_Logo.svg' },
+  { name: 'Copy.ai', category: 'chat', desc: 'Copywriting automation tool.', url: 'https://www.copy.ai', popular: false, logo: 'https://assets-global.website-files.com/62828b4507b55f560e9d6c46/62828b4507b55f191d9d6c95_favicon.png' },
+  { name: 'Writesonic', category: 'chat', desc: 'SEO-optimized content writer.', url: 'https://writesonic.com', popular: false, logo: 'https://uploads-ssl.webflow.com/6182747180e0c93a0b1c9441/6182747180e0c900351c9459_favicon.png' },
+
+  // Image Gen
+  { name: 'Midjourney', category: 'image', desc: 'Highest quality artistic generation.', url: 'https://www.midjourney.com', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/e/ed/Midjourney_Emblem.png' },
+  { name: 'DALL-E 3', category: 'image', desc: 'OpenAI\'s image generator.', url: 'https://openai.com/dall-e-3', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg' },
+  { name: 'Stable Diffusion', category: 'image', desc: 'Stability AI\'s open model.', url: 'https://stability.ai', popular: true, logo: 'https://images.squarespace-cdn.com/content/v1/6213c340453c3f502425776e/072225a6-9762-4217-a065-27663554167e/Stability+AI_Logo_Black.png' },
+  { name: 'Leonardo.ai', category: 'image', desc: 'Game assets and art generation.', url: 'https://leonardo.ai', popular: true, logo: 'https://app.leonardo.ai/img/leonardo-logo.png' },
+  { name: 'Adobe Firefly', category: 'image', desc: 'Commercial safe creative AI.', url: 'https://firefly.adobe.com', popular: false, logo: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Adobe_Firefly_Icon.svg' },
+  { name: 'Ideogram', category: 'image', desc: 'Best for typography in images.', url: 'https://ideogram.ai', popular: false, logo: 'https://ideogram.ai/favicon.ico' },
+  { name: 'Canva Magic', category: 'image', desc: 'AI design tools inside Canva.', url: 'https://www.canva.com', popular: false, logo: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Canva_icon_2021.svg' },
+  { name: 'NightCafe', category: 'image', desc: 'AI art generator community.', url: 'https://creator.nightcafe.studio', popular: false, logo: 'https://creator.nightcafe.studio/logo.png' },
+  { name: 'Krea.ai', category: 'image', desc: 'Real-time generation and upscaling.', url: 'https://www.krea.ai', popular: false },
+  { name: 'Civitai', category: 'image', desc: 'Hub for Stable Diffusion models.', url: 'https://civitai.com', popular: false, logo: 'https://civitai.com/favicon.ico' },
+  { name: 'Playground', category: 'image', desc: 'Easy to use graphics engine.', url: 'https://playgroundai.com', popular: false },
+  { name: 'Magnific', category: 'image', desc: 'Insane AI image upscaler.', url: 'https://magnific.ai', popular: false },
+  { name: 'Clipdrop', category: 'image', desc: 'Image editing ecosystem.', url: 'https://clipdrop.co', popular: false, logo: 'https://clipdrop.co/favicon.ico' },
+
+  // Video & Animation
+  { name: 'Sora', category: 'video', desc: 'OpenAI\'s photorealistic video.', url: 'https://openai.com/sora', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg' },
+  { name: 'Runway', category: 'video', desc: 'Gen-2 video synthesis tools.', url: 'https://runwayml.com', popular: true, logo: 'https://runwayml.com/images/favicon.png' },
+  { name: 'Pika', category: 'video', desc: 'Idea-to-video platform.', url: 'https://pika.art', popular: true, logo: 'https://pika.art/favicon.ico' },
+  { name: 'Luma Dream Machine', category: 'video', desc: 'High quality video gen.', url: 'https://lumalabs.ai', popular: true, logo: 'https://lumalabs.ai/favicon.ico' },
+  { name: 'Kling AI', category: 'video', desc: 'Realistic motion video.', url: 'https://kling.kuaishou.com', popular: false },
+  { name: 'HeyGen', category: 'video', desc: 'AI avatars for business video.', url: 'https://www.heygen.com', popular: false, logo: 'https://assets-global.website-files.com/63fdcbe48aa020c0a5493507/649e3c23945c754605953372_favicon-32x32.png' },
+  { name: 'Synthesia', category: 'video', desc: 'AI video presentations.', url: 'https://www.synthesia.io', popular: false, logo: 'https://assets-global.website-files.com/61dc0796f359b6145bc06ea6/61dc0796f359b6695cc06ea9_favicon.png' },
+  { name: 'D-ID', category: 'video', desc: 'Speaking portraits.', url: 'https://www.d-id.com', popular: false, logo: 'https://www.d-id.com/wp-content/uploads/2021/10/favicon.png' },
+  { name: 'Kaiber', category: 'video', desc: 'Stylized music videos.', url: 'https://kaiber.ai', popular: false, logo: 'https://kaiber.ai/favicon.ico' },
+  { name: 'Wondershare Filmora', category: 'video', desc: 'AI video editing suite.', url: 'https://filmora.wondershare.com', popular: false },
+  
+  // Coding
+  { name: 'GitHub Copilot', category: 'coding', desc: 'The AI pair programmer.', url: 'https://github.com/features/copilot', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/2/29/GitHub_Copilot_logo.svg' },
+  { name: 'Cursor', category: 'coding', desc: 'The AI-first code editor.', url: 'https://cursor.sh', popular: true, logo: 'https://cursor.sh/favicon.ico' },
+  { name: 'Replit', category: 'coding', desc: 'Collaborative AI IDE.', url: 'https://replit.com', popular: false, logo: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Replit_Logo.png' },
+  { name: 'Tabnine', category: 'coding', desc: 'Secure code completion.', url: 'https://www.tabnine.com', popular: false, logo: 'https://www.tabnine.com/favicon.ico' },
+  { name: 'Cody', category: 'coding', desc: 'Code search and chat.', url: 'https://sourcegraph.com/cody', popular: false, logo: 'https://sourcegraph.com/.assets/img/sourcegraph-mark.svg' },
+  { name: 'Blackbox AI', category: 'coding', desc: 'Code chat for developers.', url: 'https://www.blackbox.ai', popular: false, logo: 'https://www.blackbox.ai/favicon.ico' },
+  { name: 'Codeium', category: 'coding', desc: 'Free Copilot alternative.', url: 'https://codeium.com', popular: false, logo: 'https://codeium.com/favicon.ico' },
+  { name: 'Devin', category: 'coding', desc: 'First fully autonomous engineer.', url: 'https://www.cognition-labs.com', popular: false },
+  { name: 'Amazon Q', category: 'coding', desc: 'AWS AI assistant.', url: 'https://aws.amazon.com/q', popular: false, logo: 'https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_1200x630.png' },
+
+  // Audio & Music
+  { name: 'Suno', category: 'audio', desc: 'Make full songs with lyrics.', url: 'https://suno.com', popular: true, logo: 'https://suno.com/favicon.ico' },
+  { name: 'Udio', category: 'audio', desc: 'High fidelity music generation.', url: 'https://www.udio.com', popular: true, logo: 'https://www.udio.com/favicon.ico' },
+  { name: 'ElevenLabs', category: 'audio', desc: 'Best text-to-speech engine.', url: 'https://elevenlabs.io', popular: true, logo: 'https://elevenlabs.io/favicon.ico' },
+  { name: 'Murf.ai', category: 'audio', desc: 'Studio quality voiceovers.', url: 'https://murf.ai', popular: false },
+  { name: 'Soundraw', category: 'audio', desc: 'Royalty free AI music.', url: 'https://soundraw.io', popular: false },
+  { name: 'Lalal.ai', category: 'audio', desc: 'Stem splitter and remover.', url: 'https://www.lalal.ai', popular: false },
+  { name: 'Speechify', category: 'audio', desc: 'Text to speech reader.', url: 'https://speechify.com', popular: false },
+
+  // Research & Productivity
+  { name: 'Notion AI', category: 'research', desc: 'Workspace intelligence.', url: 'https://www.notion.so', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Notion_app_logo.png' },
+  { name: 'Grammarly', category: 'research', desc: 'AI writing assistance.', url: 'https://www.grammarly.com', popular: true, logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e2/Grammarly_logo.svg' },
+  { name: 'Elicit', category: 'research', desc: 'Analyze research papers.', url: 'https://elicit.com', popular: false, logo: 'https://elicit.com/favicon.ico' },
+  { name: 'Consensus', category: 'research', desc: 'Scientific search engine.', url: 'https://consensus.app', popular: false, logo: 'https://consensus.app/favicon.ico' },
+  { name: 'ScholarAI', category: 'research', desc: 'Academic research tool.', url: 'https://scholarai.io', popular: false },
+  { name: 'Otter.ai', category: 'research', desc: 'Meeting transcription.', url: 'https://otter.ai', popular: false, logo: 'https://otter.ai/favicon.ico' },
+  { name: 'Beautiful.ai', category: 'research', desc: 'AI presentation maker.', url: 'https://www.beautiful.ai', popular: false, logo: 'https://www.beautiful.ai/favicon.ico' },
+  { name: 'Gamma', category: 'research', desc: 'Generate decks and docs.', url: 'https://gamma.app', popular: true, logo: 'https://gamma.app/favicon.ico' },
+  { name: 'Zapier', category: 'research', desc: 'Automation workflows.', url: 'https://zapier.com', popular: false, logo: 'https://cdn.zapier.com/zapier/images/logos/zapier-logomark.png' },
+  { name: 'ChatPDF', category: 'research', desc: 'Talk to your PDF files.', url: 'https://www.chatpdf.com', popular: false, logo: 'https://www.chatpdf.com/favicon.ico' },
+  { name: 'Quillbot', category: 'research', desc: 'Paraphrasing tool.', url: 'https://quillbot.com', popular: false, logo: 'https://quillbot.com/favicon.png' },
+];
+
+// --- COMPONENTS ---
+
+const Background = () => (
+  <div className="fixed inset-0 z-[-1] overflow-hidden bg-[#0a0a0f]">
+    {/* Animated Gradient Mesh */}
+    <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] animate-spin-slow opacity-30 blur-[100px]"
+         style={{ background: 'conic-gradient(from 0deg, #4f46e5, #9333ea, #0a0a0f, #2563eb, #4f46e5)' }}></div>
+    {/* Grid Overlay */}
+    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+    <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)', backgroundSize: '50px 50px' }}></div>
+  </div>
+);
+
+const Logo = ({ size = "md" }) => {
+  const dims = size === "lg" ? "w-16 h-16" : "w-10 h-10";
+  return (
+    <div className={`${dims} relative flex items-center justify-center bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl shadow-lg shadow-purple-500/20`}>
+      <Brain className={`${size === "lg" ? "w-10 h-10" : "w-6 h-6"} text-white`} />
+      <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-[#0a0a0f] animate-pulse"></div>
+    </div>
+  );
+};
+
+const Header = ({ user, onViewChange, onLogout }) => (
+  <nav className="sticky top-0 z-50 w-full backdrop-blur-xl bg-[#0a0a0f]/80 border-b border-white/10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between h-20">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onViewChange('home')}>
+          <Logo />
+          <div>
+            <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 tracking-tight">
+              AI NEXUS
+            </h1>
+            <p className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">
+              Powered by THE PRODIGY ABDULLAH
+            </p>
+          </div>
+        </div>
+        
+        <div className="hidden md:flex items-center space-x-6">
+          <button onClick={() => onViewChange('home')} className="text-sm font-medium text-slate-300 hover:text-white transition">Explore</button>
+          <button onClick={() => onViewChange('faq')} className="text-sm font-medium text-slate-300 hover:text-white transition">FAQs</button>
+          
+          {user ? (
+            <div className="flex items-center gap-4 pl-6 border-l border-white/10">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white">
+                  {user.name.charAt(0)}
+                </div>
+                <span className="text-sm text-slate-200">{user.name}</span>
+              </div>
+              <button onClick={onLogout} className="p-2 text-slate-400 hover:text-red-400 transition">
+                <LogOut size={18} />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 pl-6 border-l border-white/10">
+              <button 
+                onClick={() => onViewChange('login')}
+                className="text-sm font-medium text-slate-300 hover:text-white transition px-4 py-2"
+              >
+                Log In
+              </button>
+              <button 
+                onClick={() => onViewChange('signup')}
+                className="text-sm font-bold bg-white text-black px-5 py-2 rounded-full hover:bg-cyan-400 hover:scale-105 transition duration-300"
+              >
+                Sign Up
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </nav>
+);
+
+const Footer = ({ onViewChange }) => {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if(email) {
+      setSubscribed(true);
+      // Simulating sending to "theprodigyabdullah167@gmail.com"
+      setTimeout(() => setSubscribed(false), 3000);
+      setEmail('');
+    }
+  };
+
+  return (
+    <footer className="bg-black/50 border-t border-white/10 mt-20 pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+          <div className="col-span-1 md:col-span-2">
+            <div className="flex items-center gap-3 mb-6">
+              <Logo />
+              <span className="text-xl font-bold text-white">AI NEXUS</span>
+            </div>
+            <p className="text-slate-400 mb-6 max-w-sm">
+              The ultimate directory for the world's most powerful Artificial Intelligence tools. 
+              Curated for the future.
+            </p>
+            <div className="bg-[#1a1a20] p-6 rounded-2xl border border-white/5">
+              <h4 className="text-white font-semibold mb-2">Subscribe to Updates</h4>
+              <p className="text-xs text-slate-500 mb-4">Join our newsletter. Data sent to Admin.</p>
+              {subscribed ? (
+                <div className="flex items-center gap-2 text-green-400 bg-green-400/10 p-3 rounded-lg">
+                  <CheckCircle size={18} />
+                  <span className="text-sm">Subscribed successfully!</span>
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="flex gap-2">
+                  <input 
+                    type="email" 
+                    placeholder="Enter your email" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 bg-black/50 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-purple-500 transition"
+                  />
+                  <button type="submit" className="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                    Join
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+          
+          <div>
+            <h4 className="text-white font-bold mb-6">Explore</h4>
+            <ul className="space-y-3">
+              {['Chat', 'Image', 'Video', 'Coding'].map(cat => (
+                <li key={cat}>
+                  <button className="text-slate-400 hover:text-cyan-400 text-sm transition">{cat} AI</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-white font-bold mb-6">Legal & Contact</h4>
+            <ul className="space-y-3">
+              <li><button onClick={() => onViewChange('privacy')} className="text-slate-400 hover:text-cyan-400 text-sm transition">Privacy Policy</button></li>
+              <li><button onClick={() => onViewChange('terms')} className="text-slate-400 hover:text-cyan-400 text-sm transition">Terms of Service</button></li>
+              <li><button onClick={() => onViewChange('faq')} className="text-slate-400 hover:text-cyan-400 text-sm transition">FAQs</button></li>
+              <li className="pt-4 border-t border-white/10">
+                <a href="mailto:theprodigyabdullah167@gmail.com" className="flex items-center gap-2 text-slate-400 hover:text-cyan-400 text-sm transition mb-2">
+                  <Mail size={14} /> Contact Admin
+                </a>
+              </li>
+              <li>
+                <a href="https://wa.me/923234278614" className="flex items-center gap-2 text-green-400 hover:text-green-300 text-sm transition font-bold">
+                  <Phone size={14} /> +92 323 4278614
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-slate-500 text-sm">© 2026 AI Nexus. All rights reserved.</p>
+          <p className="text-slate-600 text-xs font-mono">Designed by THE PRODIGY ABDULLAH</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+const AICard = ({ tool }) => (
+  <div className="group relative bg-[#13131a]/80 backdrop-blur-md rounded-2xl border border-white/5 hover:border-cyan-500/50 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-cyan-500/10 flex flex-col h-full">
+    {tool.popular && (
+      <div className="absolute top-3 right-3 z-10">
+        <div className="flex items-center gap-1 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
+          <Sparkles size={10} className="text-amber-500" />
+          <span className="text-[10px] font-bold text-amber-500 uppercase">Popular</span>
+        </div>
+      </div>
+    )}
+    
+    <div className="flex items-center gap-4 mb-4">
+      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-800 to-black border border-white/10 flex items-center justify-center overflow-hidden transition group-hover:scale-110">
+        {tool.logo ? (
+          <img 
+            src={tool.logo} 
+            alt={tool.name} 
+            className="w-full h-full object-cover p-1"
+            onError={(e) => {
+              e.target.onerror = null; 
+              e.target.style.display = 'none';
+              e.target.parentElement.classList.add('flex', 'items-center', 'justify-center');
+              e.target.parentElement.innerHTML = `<span class="text-2xl font-bold text-slate-300">${tool.name.charAt(0)}</span>`;
+            }}
+          />
+        ) : (
+          <span className="text-2xl font-bold text-slate-300 group-hover:text-white">{tool.name.charAt(0)}</span>
+        )}
+      </div>
+      <div>
+        <h3 className="text-lg font-bold text-white leading-tight">{tool.name}</h3>
+        <p className="text-xs text-slate-500 uppercase tracking-wide mt-1">{tool.category}</p>
+      </div>
+    </div>
+    
+    <p className="text-slate-400 text-sm mb-6 flex-grow line-clamp-2">{tool.desc}</p>
+    
+    <a 
+      href={tool.url} 
+      target="_blank" 
+      rel="noopener noreferrer"
+      className="w-full mt-auto flex items-center justify-center gap-2 bg-white/5 hover:bg-white text-white hover:text-black font-medium py-2.5 rounded-xl transition-all duration-300 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+    >
+      <span>Visit Official Site</span>
+      <ChevronRight size={14} />
+    </a>
+  </div>
+);
+
+const AuthPage = ({ type, onLogin, onViewChange }) => {
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (formData.email) {
+      onLogin({ name: formData.name || 'User', email: formData.email });
+    }
+  };
+
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-[#13131a] border border-white/10 rounded-2xl p-8 shadow-2xl shadow-black">
+        <div className="text-center mb-8">
+          <div className="inline-block mb-4"><Logo size="lg" /></div>
+          <h2 className="text-2xl font-bold text-white mb-2">{type === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
+          <p className="text-slate-400 text-sm">Access your saved preferences on AI Nexus</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {type === 'signup' && (
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase">Full Name</label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+                <input 
+                  type="text" 
+                  className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition"
+                  placeholder="The Prodigy Abdullah"
+                  value={formData.name}
+                  onChange={e => setFormData({...formData, name: e.target.value})}
+                  required={type === 'signup'}
+                />
+              </div>
+            </div>
+          )}
+          
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase">Email Address</label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+              <input 
+                type="email" 
+                className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition"
+                placeholder="you@example.com"
+                value={formData.email}
+                onChange={e => setFormData({...formData, email: e.target.value})}
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+              <input 
+                type="password" 
+                className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition"
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={e => setFormData({...formData, password: e.target.value})}
+                required
+              />
+            </div>
+          </div>
+
+          <button className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-cyan-500/20 transition-all transform hover:scale-[1.02]">
+            {type === 'login' ? 'Sign In' : 'Create Free Account'}
+          </button>
+        </form>
+
+        <p className="text-center text-slate-500 text-sm mt-6">
+          {type === 'login' ? "Don't have an account?" : "Already have an account?"} {' '}
+          <button 
+            onClick={() => onViewChange(type === 'login' ? 'signup' : 'login')}
+            className="text-cyan-400 hover:text-cyan-300 font-medium transition"
+          >
+            {type === 'login' ? 'Sign up' : 'Log in'}
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const SimplePage = ({ title, content }) => (
+  <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="bg-[#13131a] border border-white/10 rounded-2xl p-8 md:p-12">
+      <h1 className="text-3xl font-bold text-white mb-8 border-b border-white/10 pb-4">{title}</h1>
+      <div className="prose prose-invert prose-slate max-w-none">
+        {content}
+      </div>
+    </div>
+  </div>
+);
+
+// --- MAIN APP COMPONENT ---
+export default function App() {
+  const [view, setView] = useState('home');
+  const [user, setUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem('aiNexusUser');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    localStorage.setItem('aiNexusUser', JSON.stringify(userData));
+    setView('home');
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem('aiNexusUser');
+    setView('home');
+  };
+
+  const filteredAIs = aiTools.filter(tool => {
+    const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = activeCategory === 'all' || tool.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const renderContent = () => {
+    switch (view) {
+      case 'login': return <AuthPage type="login" onLogin={handleLogin} onViewChange={setView} />;
+      case 'signup': return <AuthPage type="signup" onLogin={handleLogin} onViewChange={setView} />;
+      case 'privacy': return (
+        <SimplePage title="Privacy Policy" content={
+          <div className="space-y-6 text-slate-300">
+            <p className="text-sm text-slate-500">Last updated: February 2026</p>
+            <ol className="list-decimal pl-5 space-y-4">
+              <li>
+                <strong className="text-white block mb-1">Information Collection</strong>
+                We only collect minimal data necessary for user accounts (name and email). No personal browsing history is tracked on our servers as we use local storage technology.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Use of Information</strong>
+                Any information you provide is used strictly to personalize your experience on AI Nexus and to send newsletters if you have opted in.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Cookies & Local Storage</strong>
+                We use browser local storage to remember your login session. This data stays on your device and is not shared with third parties.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Third-Party Links</strong>
+                Our website contains links to external AI tools. We are not responsible for the privacy practices of these external sites.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Data Security</strong>
+                We implement a variety of security measures to maintain the safety of your personal information when you enter, submit, or access your personal information.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Children's Privacy</strong>
+                We do not knowingly collect any Personal Identifiable Information from children under the age of 13.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Contact Us</strong>
+                If you have any questions about this Privacy Policy, please contact us at <span className="text-cyan-400">theprodigyabdullah167@gmail.com</span>.
+              </li>
+            </ol>
+          </div>
+        } />
+      );
+      case 'terms': return (
+        <SimplePage title="Terms of Service" content={
+          <div className="space-y-6 text-slate-300">
+            <p className="text-sm text-slate-500">Effective Date: February 2026</p>
+            <ol className="list-decimal pl-5 space-y-4">
+              <li>
+                <strong className="text-white block mb-1">Acceptance of Terms</strong>
+                By accessing AI Nexus, you agree to be bound by these Terms of Service and all applicable laws and regulations.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Use License</strong>
+                Permission is granted to temporarily view the materials (information or software) on AI Nexus's website for personal, non-commercial transitory viewing only.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Disclaimer</strong>
+                The materials on AI Nexus are provided on an 'as is' basis. We make no warranties, expressed or implied, and hereby disclaim and negate all other warranties.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Limitations</strong>
+                In no event shall AI Nexus or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit) arising out of the use or inability to use the materials on AI Nexus.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Accuracy of Materials</strong>
+                The materials appearing on AI Nexus's website could include technical, typographical, or photographic errors. We do not warrant that any of the materials on its website are accurate, complete, or current.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Links</strong>
+                AI Nexus has not reviewed all of the sites linked to its website and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by AI Nexus.
+              </li>
+              <li>
+                <strong className="text-white block mb-1">Governing Law</strong>
+                These terms and conditions are governed by and construed in accordance with the laws of Pakistan and you irrevocably submit to the exclusive jurisdiction of the courts in that location.
+              </li>
+            </ol>
+          </div>
+        } />
+      );
+      case 'faq': return (
+        <SimplePage title="Frequently Asked Questions" content={
+          <div className="space-y-6">
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">1. Is AI Nexus free to use?</h3>
+              <p className="text-slate-400">Yes, our directory is completely free to use for everyone. We believe in making AI accessible to all.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">2. How do I suggest a new AI tool?</h3>
+              <p className="text-slate-400">You can suggest a tool by emailing our admin at <span className="text-cyan-400">theprodigyabdullah167@gmail.com</span> or contacting us via WhatsApp.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">3. Do you own these AI tools?</h3>
+              <p className="text-slate-400">No, we are a directory service. We provide direct links to the official websites of these tools. All trademarks belong to their respective owners.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">4. Can I create an account?</h3>
+              <p className="text-slate-400">Yes! You can create a local account to save your name and preferences. Just click "Sign Up" in the top right corner.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">5. How often is the list updated?</h3>
+              <p className="text-slate-400">We update our database weekly to ensure all links are working and new, trending AIs are added promptly.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">6. Is my data secure?</h3>
+              <p className="text-slate-400">Absolutely. We do not sell your data. Your browsing on our site is private, and your login info is stored locally on your device.</p>
+            </div>
+            <div className="bg-white/5 p-6 rounded-xl border border-white/5">
+              <h3 className="text-white font-bold text-lg mb-2">7. Who built this website?</h3>
+              <p className="text-slate-400">This platform is proudly powered and designed by <strong className="text-white">THE PRODIGY ABDULLAH</strong>.</p>
+            </div>
+          </div>
+        } />
+      );
+      default: return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          {/* Hero Section */}
+          <div className="text-center mb-16 relative">
+            <div className="inline-block px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-bold tracking-wider mb-6 animate-bounce">
+              WELCOME TO THE FUTURE • 2026 EDITION
+            </div>
+            <h2 className="text-5xl md:text-7xl font-black text-white mb-6 tracking-tight">
+              Discover the <br/>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">
+                AI Revolution
+              </span>
+            </h2>
+            <p className="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-10">
+              The world's most comprehensive directory of artificial intelligence tools. 
+              Curated, verified, and organized for you.
+            </p>
+
+            {/* Search Bar */}
+            <div className="relative max-w-2xl mx-auto">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <Search className="text-slate-500" />
+              </div>
+              <input 
+                type="text"
+                placeholder="Search for ChatGPT, Midjourney, Coding AIs..."
+                className="w-full bg-[#13131a] border border-white/20 text-white pl-12 pr-4 py-4 rounded-2xl focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition shadow-2xl shadow-cyan-500/10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Categories */}
+          <div className="flex flex-wrap justify-center gap-3 mb-12">
+            {aiCategories.map(cat => {
+              const Icon = cat.icon;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+                    activeCategory === cat.id 
+                      ? 'bg-white text-black scale-105 shadow-lg shadow-white/20' 
+                      : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon size={16} />
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredAIs.length > 0 ? (
+              filteredAIs.map((tool, index) => (
+                <AICard key={index} tool={tool} />
+              ))
+            ) : (
+              <div className="col-span-full text-center py-20">
+                <p className="text-slate-500 text-lg">No AI tools found matching your search.</p>
+                <button onClick={() => {setSearchQuery(''); setActiveCategory('all')}} className="mt-4 text-cyan-400 hover:underline">Clear Filters</button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen font-sans text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-200">
+      <Background />
+      <Header user={user} onViewChange={setView} onLogout={handleLogout} />
+      
+      <main className="animate-fade-in pt-6">
+        {renderContent()}
+      </main>
+
+      <Footer onViewChange={setView} />
+      
+      {/* Animation Styles */}
+      <style>{`
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+          animation: spin-slow 20s linear infinite;
+        }
+      `}</style>
+    </div>
+  );
+}
